@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  sync:
+  sync-and-release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,6 +21,7 @@ jobs:
           fetch-depth: 0
 
       - name: Merge upstream, keeping this fork's Japanese translation
+        id: sync
         env:
           JA_FILE: app/src/main/res/values-ja-rJP/strings.xml
         run: |
@@ -28,29 +29,111 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote add upstream https://github.com/Maloy-Android/Muzza.git
-          git fetch upstream main
-          if git merge-base --is-ancestor upstream/main HEAD; then
-            echo "Already up to date with upstream."
+          git fetch upstream 'refs/tags/*:refs/upstream-tags/*'
+          LATEST_TAG="$(git for-each-ref --sort=-creatordate --format='%(refname)' refs/upstream-tags | head -n 1 | sed 's#^refs/upstream-tags/##')"
+          if [ -z "$LATEST_TAG" ]; then
+            echo "No upstream tags found."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "Latest upstream tag: $LATEST_TAG"
+          echo "upstream_tag=$LATEST_TAG" >> "$GITHUB_OUTPUT"
+          if git merge-base --is-ancestor "refs/upstream-tags/$LATEST_TAG" HEAD; then
+            echo "Latest upstream tag is already merged; nothing to release."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           BEFORE="$(git rev-parse HEAD)"
-          if ! git merge --no-edit upstream/main; then
-            # Resolve conflicts: Japanese file from this fork, everything else from upstream.
+          if ! git merge --no-edit "refs/upstream-tags/$LATEST_TAG"; then
+            # Resolve conflicts: Japanese file and workflows from this fork, everything else from upstream.
             git diff --name-only --diff-filter=U | while IFS= read -r f; do
-              if [ "$f" = "$JA_FILE" ]; then
-                git checkout --ours -- "$f"
-              else
-                git checkout --theirs -- "$f"
-              fi
+              case "$f" in
+                "$JA_FILE"|README.md|.github/workflows/*)
+                  git checkout --ours -- "$f" ;;
+                *)
+                  git checkout --theirs -- "$f" ;;
+              esac
               git add -- "$f"
             done
           fi
-          # Even a clean merge may have touched the Japanese file; always keep this fork's version.
-          git checkout "$BEFORE" -- "$JA_FILE"
-          git add -- "$JA_FILE"
+          # Even a clean merge may have touched these; always keep this fork's versions.
+          git checkout "$BEFORE" -- "$JA_FILE" README.md .github/workflows/sync-upstream.yml .github/workflows/release-ja.yml
+          git add -- "$JA_FILE" README.md .github/workflows/sync-upstream.yml .github/workflows/release-ja.yml
           if [ -f .git/MERGE_HEAD ]; then
             git commit --no-edit
           elif ! git diff --cached --quiet; then
             git commit -m "Keep fork Japanese translation after upstream sync"
           fi
           git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK 21
+        if: steps.sync.outputs.changed == 'true'
+        uses: actions/setup-java@v4
+        with:
+          java-version: 21
+          distribution: "zulu"
+          cache: "gradle"
+
+      - name: Build FOSS release APK (unsigned)
+        if: steps.sync.outputs.changed == 'true'
+        run: ./gradlew assembleFossRelease --stacktrace -DskipFormatKtlint
+
+      - name: Sign APK with the fork release key
+        if: steps.sync.outputs.changed == 'true'
+        id: apk
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          SRC="$(find app/build/outputs/apk/foss/release -name '*.apk' | head -n 1)"
+          test -n "$SRC"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          VERSION="$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts | head -n 1)"
+          STAMP="$(date +%Y%m%d-%H%M)"
+          DEST="Muzza-ja-${VERSION}-${STAMP}.apk"
+          "$BUILD_TOOLS/zipalign" -f -p 4 "$SRC" "$RUNNER_TEMP/aligned.apk"
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$RUNNER_TEMP/release.keystore" \
+            --ks-pass "pass:$STORE_PASSWORD" \
+            --key-pass "pass:$KEY_PASSWORD" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --out "$DEST" "$RUNNER_TEMP/aligned.apk"
+          "$BUILD_TOOLS/apksigner" verify --verbose "$DEST"
+          rm -f "$RUNNER_TEMP/release.keystore" "$RUNNER_TEMP/aligned.apk"
+          echo "name=$DEST" >> "$GITHUB_OUTPUT"
+          echo "tag=ja-v${VERSION}-${STAMP}" >> "$GITHUB_OUTPUT"
+          ls -lh "$DEST"
+
+
+      - name: Create GitHub Release
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.apk.outputs.tag }}
+          APK: ${{ steps.apk.outputs.name }}
+          UPSTREAM_TAG: ${{ steps.sync.outputs.upstream_tag }}
+        run: |
+          set -euo pipefail
+          {
+            echo "日本語最適化版（全576件の日本語訳を完成・最適化）です。Personal fork build with the completed Japanese translation (all 576 strings), automatically built after syncing the latest upstream tag."
+            echo
+            echo "FOSS flavor, signed with this fork's own release key, so it cannot update the official release in place (uninstall the official app first if needed)."
+            echo
+            if gh api "repos/Maloy-Android/Muzza/releases/tags/$UPSTREAM_TAG" > "$RUNNER_TEMP/upstream-release.json" 2>/dev/null; then
+              echo "## Upstream release notes ($UPSTREAM_TAG)"
+              echo
+              jq -r '.body // ""' "$RUNNER_TEMP/upstream-release.json"
+              echo
+              echo "Upstream release: $(jq -r '.html_url' "$RUNNER_TEMP/upstream-release.json")"
+            else
+              echo "Upstream tag: https://github.com/Maloy-Android/Muzza/releases/tag/$UPSTREAM_TAG"
+            fi
+          } > "$RUNNER_TEMP/release-notes.md"
+          gh release create "$TAG" "$APK" \
+            --title "Muzza Japanese build ($TAG)" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"
