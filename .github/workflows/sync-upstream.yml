@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: sync-upstream
@@ -66,6 +67,52 @@ jobs:
           fi
           git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Count untranslated strings
+        id: i18n
+        run: |
+          python3 - <<'PYEOF'
+          import os, xml.etree.ElementTree as ET
+          def names(path):
+              return {e.get('name') for e in ET.parse(path).getroot()}
+          en = names('app/src/main/res/values/strings.xml')
+          ja = names('app/src/main/res/values-ja-rJP/strings.xml')
+          missing = sorted(en - ja)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f"missing={len(missing)}\n")
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+              f.write(f"## Japanese translation\n\n- English strings: {len(en)}\n- Japanese strings: {len(ja)}\n- Untranslated (English fallback): {len(missing)}\n")
+              for name in missing:
+                  f.write(f"  - `{name}`\n")
+          with open('/tmp/missing.txt', 'w') as f:
+              f.write('\n'.join(missing))
+          print(f"Untranslated: {len(missing)}")
+          PYEOF
+
+      - name: Record untranslated strings in an issue
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MISSING: ${{ steps.i18n.outputs.missing }}
+          UPSTREAM_TAG: ${{ steps.sync.outputs.upstream_tag }}
+        run: |
+          set -euo pipefail
+          TITLE="未翻訳文字列"
+          EXISTING="$(gh issue list --state open --search "$TITLE in:title" --json number --jq '.[0].number // empty')"
+          if [ "$MISSING" -gt 0 ]; then
+            {
+              echo "上流タグ $UPSTREAM_TAG の取り込みで、未翻訳文字列が ${MISSING} 件あります（英語フォールバックのままリリース済み）。"
+              echo
+              while IFS= read -r name; do echo "- \`$name\`"; done < /tmp/missing.txt
+            } > /tmp/issue-body.md
+            if [ -n "$EXISTING" ]; then
+              gh issue edit "$EXISTING" --title "$TITLE: ${MISSING}件" --body-file /tmp/issue-body.md
+            else
+              gh issue create --title "$TITLE: ${MISSING}件" --body-file /tmp/issue-body.md
+            fi
+          elif [ -n "$EXISTING" ]; then
+            gh issue close "$EXISTING" --comment "未翻訳は0件になりました。"
+          fi
 
       - name: Set up JDK 21
         if: steps.sync.outputs.changed == 'true'
