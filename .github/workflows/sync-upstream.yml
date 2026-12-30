@@ -1,0 +1,56 @@
+name: Sync upstream
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Merge upstream, keeping this fork's Japanese translation
+        env:
+          JA_FILE: app/src/main/res/values-ja-rJP/strings.xml
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/Maloy-Android/Muzza.git
+          git fetch upstream main
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "Already up to date with upstream."
+            exit 0
+          fi
+          BEFORE="$(git rev-parse HEAD)"
+          if ! git merge --no-edit upstream/main; then
+            # Resolve conflicts: Japanese file from this fork, everything else from upstream.
+            git diff --name-only --diff-filter=U | while IFS= read -r f; do
+              if [ "$f" = "$JA_FILE" ]; then
+                git checkout --ours -- "$f"
+              else
+                git checkout --theirs -- "$f"
+              fi
+              git add -- "$f"
+            done
+          fi
+          # Even a clean merge may have touched the Japanese file; always keep this fork's version.
+          git checkout "$BEFORE" -- "$JA_FILE"
+          git add -- "$JA_FILE"
+          if [ -f .git/MERGE_HEAD ]; then
+            git commit --no-edit
+          elif ! git diff --cached --quiet; then
+            git commit -m "Keep fork Japanese translation after upstream sync"
+          fi
+          git push origin HEAD:main
