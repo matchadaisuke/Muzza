@@ -1,5 +1,10 @@
 # Muzza
 
+> 日本語最適化版フォークです。上流: [Maloy-Android/Muzza](https://github.com/Maloy-Android/Muzza)
+>
+> Japanese-optimized fork of [Maloy-Android/Muzza](https://github.com/Maloy-Android/Muzza).
+
+
 <img src="https://github.com/Maloy-Android/Muzza/blob/main/assets/Muzza-icon.jpg" height="72">
 
 A Material 3 YouTube Music client for Android
