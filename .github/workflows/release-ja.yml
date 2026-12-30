@@ -1,0 +1,86 @@
+name: Build Japanese APK and release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag"
+        required: true
+        default: "ja-v0.7.7-20261230"
+      upstream_tag:
+        description: "Upstream release tag for release notes"
+        required: true
+        default: "v.0.7.7"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: 21
+          distribution: "zulu"
+          cache: "gradle"
+
+      - name: Build FOSS release APK (unsigned)
+        run: ./gradlew assembleFossRelease --stacktrace -DskipFormatKtlint
+
+      - name: Sign APK with the fork release key
+        id: apk
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          SRC="$(find app/build/outputs/apk/foss/release -name '*.apk' | head -n 1)"
+          test -n "$SRC"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          DEST="Muzza-ja-0.7.7-$(date +%Y%m%d-%H%M).apk"
+          "$BUILD_TOOLS/zipalign" -f -p 4 "$SRC" "$RUNNER_TEMP/aligned.apk"
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$RUNNER_TEMP/release.keystore" \
+            --ks-pass "pass:$STORE_PASSWORD" \
+            --key-pass "pass:$KEY_PASSWORD" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --out "$DEST" "$RUNNER_TEMP/aligned.apk"
+          "$BUILD_TOOLS/apksigner" verify --verbose "$DEST"
+          rm -f "$RUNNER_TEMP/release.keystore" "$RUNNER_TEMP/aligned.apk"
+          echo "name=$DEST" >> "$GITHUB_OUTPUT"
+          ls -lh "$DEST"
+
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+          APK: ${{ steps.apk.outputs.name }}
+          UPSTREAM_TAG: ${{ inputs.upstream_tag }}
+        run: |
+          set -euo pipefail
+          {
+            echo "日本語最適化版（全576件の日本語訳を完成・最適化）です。Personal fork build with the completed Japanese translation (all 576 strings)."
+            echo
+            echo "FOSS flavor, signed with this fork's own release key, so it cannot update the official release in place (uninstall the official app first if needed)."
+            echo
+            if gh api "repos/Maloy-Android/Muzza/releases/tags/$UPSTREAM_TAG" > "$RUNNER_TEMP/upstream-release.json" 2>/dev/null; then
+              echo "## Upstream release notes ($UPSTREAM_TAG)"
+              echo
+              jq -r '.body // ""' "$RUNNER_TEMP/upstream-release.json"
+              echo
+              echo "Upstream release: $(jq -r '.html_url' "$RUNNER_TEMP/upstream-release.json")"
+            else
+              echo "Upstream tag: https://github.com/Maloy-Android/Muzza/releases/tag/$UPSTREAM_TAG"
+            fi
+          } > "$RUNNER_TEMP/release-notes.md"
+          gh release create "$TAG" "$APK" \
+            --title "Muzza Japanese build ($TAG)" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"
