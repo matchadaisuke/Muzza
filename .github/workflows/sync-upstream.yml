@@ -45,6 +45,7 @@ jobs:
             exit 0
           fi
           BEFORE="$(git rev-parse HEAD)"
+          cp app/src/main/res/values/strings.xml /tmp/en-before.xml
           if ! git merge --no-edit "refs/upstream-tags/$LATEST_TAG"; then
             # Resolve conflicts: Japanese file and workflows from this fork, everything else from upstream.
             git diff --name-only --diff-filter=U | while IFS= read -r f; do
@@ -78,14 +79,26 @@ jobs:
           en = names('app/src/main/res/values/strings.xml')
           ja = names('app/src/main/res/values-ja-rJP/strings.xml')
           missing = sorted(en - ja)
+          def values(path):
+              return {e.get('name'): (e.text or '') for e in ET.parse(path).getroot() if e.tag == 'string'}
+          try:
+              before = values('/tmp/en-before.xml')
+              after = values('app/src/main/res/values/strings.xml')
+              stale = sorted(k for k in after if k in before and before[k] != after[k] and k in ja)
+          except Exception:
+              stale = []
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
               f.write(f"missing={len(missing)}\n")
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
-              f.write(f"## Japanese translation\n\n- English strings: {len(en)}\n- Japanese strings: {len(ja)}\n- Untranslated (English fallback): {len(missing)}\n")
+              f.write(f"## Japanese translation\n\n- English strings: {len(en)}\n- Japanese strings: {len(ja)}\n- Untranslated (English fallback): {len(missing)}\n- Stale translations (English changed): {len(stale)}\n")
               for name in missing:
                   f.write(f"  - `{name}`\n")
           with open('/tmp/missing.txt', 'w') as f:
               f.write('\n'.join(missing))
+          with open('/tmp/stale.txt', 'w') as f:
+              f.write('\n'.join(stale))
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f"stale={len(stale)}\n")
           print(f"Untranslated: {len(missing)}")
           PYEOF
 
@@ -94,24 +107,29 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MISSING: ${{ steps.i18n.outputs.missing }}
+          STALE: ${{ steps.i18n.outputs.stale }}
           UPSTREAM_TAG: ${{ steps.sync.outputs.upstream_tag }}
         run: |
           set -euo pipefail
           TITLE="未翻訳文字列"
           EXISTING="$(gh issue list --state open --search "$TITLE in:title" --json number --jq '.[0].number // empty')"
-          if [ "$MISSING" -gt 0 ]; then
+          if [ "$MISSING" -gt 0 ] || [ "$STALE" -gt 0 ]; then
             {
-              echo "上流タグ $UPSTREAM_TAG の取り込みで、未翻訳文字列が ${MISSING} 件あります（英語フォールバックのままリリース済み）。"
+              echo "上流タグ $UPSTREAM_TAG の取り込みで、未翻訳文字列が ${MISSING} 件、英語原文が変わり陳腐化した訳が ${STALE} 件あります（リリースは止めていません）。"
               echo
-              while IFS= read -r name; do echo "- \`$name\`"; done < /tmp/missing.txt
+              echo "## 未翻訳"
+              while IFS= read -r name; do [ -n "$name" ] && echo "- \`$name\`"; done < /tmp/missing.txt
+              echo
+              echo "## 陳腐化した訳（英語原文が変更）"
+              while IFS= read -r name; do [ -n "$name" ] && echo "- \`$name\`"; done < /tmp/stale.txt
             } > /tmp/issue-body.md
             if [ -n "$EXISTING" ]; then
-              gh issue edit "$EXISTING" --title "$TITLE: ${MISSING}件" --body-file /tmp/issue-body.md
+              gh issue edit "$EXISTING" --title "$TITLE: 未翻訳${MISSING}件・陳腐化${STALE}件" --body-file /tmp/issue-body.md
             else
-              gh issue create --title "$TITLE: ${MISSING}件" --body-file /tmp/issue-body.md
+              gh issue create --title "$TITLE: 未翻訳${MISSING}件・陳腐化${STALE}件" --body-file /tmp/issue-body.md
             fi
           elif [ -n "$EXISTING" ]; then
-            gh issue close "$EXISTING" --comment "未翻訳は0件になりました。"
+            gh issue close "$EXISTING" --comment "未翻訳・陳腐化とも0件になりました。"
           fi
 
       - name: Set up JDK 21
@@ -184,3 +202,22 @@ jobs:
           gh release create "$TAG" "$APK" \
             --title "Muzza Japanese build ($TAG)" \
             --notes-file "$RUNNER_TEMP/release-notes.md"
+
+      - name: Record build failure in an issue
+        if: failure() && steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UPSTREAM_TAG: ${{ steps.sync.outputs.upstream_tag }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          TITLE="ビルド失敗"
+          BODY="上流タグ $UPSTREAM_TAG の取り込み後のビルド・リリースが失敗しました。実行: $RUN_URL"
+          EXISTING="$(gh issue list --state open --search "$TITLE in:title" --json number --jq '.[0].number // empty')"
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body "$BODY"
+          else
+            gh issue create --title "$TITLE: $UPSTREAM_TAG" --body "$BODY"
+          fi
+          echo "## Build failure" >> "$GITHUB_STEP_SUMMARY"
+          echo "$BODY" >> "$GITHUB_STEP_SUMMARY"
