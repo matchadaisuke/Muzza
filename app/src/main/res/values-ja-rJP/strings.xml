@@ -454,7 +454,7 @@
     <string name="clear_song_cache_dialog">キャッシュ済みの曲をすべて消去しますか？</string>
     <string name="clear_images_cache_dialog">キャッシュ済みの画像をすべて消去しますか？</string>
     <string name="clear_translation_models_cache_dialog">キャッシュ済みの翻訳モデルをすべて消去しますか？</string>
-    <string name="privacy">プライバシー</string>
+    <string name="privacy">プライバシーとデータ</string>
     <string name="listen_history">再生履歴</string>
     <string name="pause_listen_history">再生履歴の記録を一時停止</string>
     <string name="clear_listen_history">再生履歴を消去</string>
