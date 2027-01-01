@@ -18,10 +18,10 @@
     <string name="albums">アルバム</string>
     <string name="playlists">プレイリスト</string>
     <string name="liked">高く評価した曲</string>
-    <string name="offline">オフラインの音楽</string>
+    <string name="offline">オフライン</string>
     <string name="my_top">よく聴く音楽</string>
-    <string name="cached">キャッシュ済みの音楽</string>
-    <string name="local">ローカルの音楽</string>
+    <string name="cached">キャッシュ済み</string>
+    <string name="local">ローカル</string>
     <string name="content_filter">コンテンツフィルター</string>
     <!-- My top -->
     <string name="all_time">全期間</string>
@@ -41,15 +41,15 @@
     <string name="recent_activity">最近のアクティビティ</string>
     <string name="history">再生履歴</string>
     <string name="history_empty">再生履歴がここに表示されます</string>
-    <string name="stats_empty">統計がここに表示されます</string>
-    <string name="stats">統計</string>
+    <string name="stats_empty">再生統計がここに表示されます</string>
+    <string name="stats">再生統計</string>
     <string name="mood_and_genres">ムードとジャンル</string>
     <string name="account">アカウント</string>
     <string name="speed_dial">スピードダイヤル</string>
     <string name="from_the_community">コミュニティから</string>
     <string name="forgotten_favorites">忘れていたお気に入り</string>
     <string name="keep_listening">続きを聴く</string>
-    <string name="similar_to">似ている音楽</string>
+    <string name="similar_to">似ている曲</string>
     <string name="new_title">NEW</string>
     <string name="new_release_albums">ニューリリースのアルバム</string>
     <string name="new_clips">新着クリップ</string>
@@ -73,10 +73,10 @@
     <string name="history_queue_title_online">リモートの再生履歴</string>
     <string name="multiselect_queue_title">選択した音楽</string>
     <!-- Stats -->
-    <string name="most_played_songs">最も再生された曲</string>
-    <string name="most_played_artists">最も再生されたアーティスト</string>
-    <string name="most_played_albums">最も再生されたアルバム</string>
-    <string name="most_played_playlists">最も再生されたプレイリスト</string>
+    <string name="most_played_songs">よく再生した曲</string>
+    <string name="most_played_artists">よく再生したアーティスト</string>
+    <string name="most_played_albums">よく再生したアルバム</string>
+    <string name="most_played_playlists">よく再生したプレイリスト</string>
     <!-- Search -->
     <string name="search">検索</string>
     <string name="search_yt_music">曲、アルバム、アーティストを検索</string>
@@ -159,8 +159,8 @@
     <string name="pause">一時停止</string>
     <string name="play_next">次に再生</string>
     <string name="add_to_queue">キューに追加</string>
-    <string name="add_to_library">ライブラリに追加</string>
-    <string name="add_all_to_library">すべてライブラリに追加</string>
+    <string name="add_to_library">ライブラリに保存</string>
+    <string name="add_all_to_library">すべてライブラリに保存</string>
     <string name="remove_from_library">ライブラリから削除</string>
     <string name="remove_all_from_library">すべてライブラリから削除</string>
     <string name="download">ダウンロード</string>
@@ -261,7 +261,7 @@
     <string name="undo">元に戻す</string>
     <!-- Player -->
     <string name="now_playing">再生中</string>
-    <string name="your_queue_title">「あなたのキュー」</string>
+    <string name="your_queue_title">キュー</string>
     <string name="lyrics_not_found">歌詞が見つかりません</string>
     <string name="lyrics_from">歌詞提供元：%s</string>
     <string name="sleep_timer">スリープタイマー</string>
@@ -271,9 +271,9 @@
     </plurals>
     <string name="error_no_stream">ストリームが利用できません</string>
     <string name="error_no_internet">ネットワーク接続がありません</string>
-    <string name="error_timeout">タイムアウトしました</string>
+    <string name="error_timeout">タイムアウト</string>
     <string name="error_unknown">不明なエラー</string>
-    <string name="seek_value">シーク秒数</string>
+    <string name="seek_value">シークする秒数</string>
     <string name="seek_value_seconds">%s秒</string>
     <!-- Player action -->
     <string name="action_like">高評価</string>
@@ -347,13 +347,13 @@
     <string name="main">メイン</string>
     <string name="swipe_song_to_dismiss">曲を右にスワイプして次に再生、左にスワイプしてキューに追加</string>
     <string name="default_open_tab">起動時に開くタブ</string>
-    <string name="default_lib_chips">既定のライブラリチップ</string>
-    <string name="grid_cell_size">グリッドセルのサイズ</string>
+    <string name="default_lib_chips">既定のライブラリのチップ</string>
+    <string name="grid_cell_size">グリッドのセルのサイズ</string>
     <string name="slim_navbar">下部ナビゲーションバーのラベルを表示</string>
     <string name="two_line_song_item_label">項目のラベルを2行で表示</string>
     <string name="small">小</string>
     <string name="big">大</string>
-    <string name="NewVersion">新しいバージョンが利用可能です</string>
+    <string name="NewVersion">新しいバージョンがあります</string>
     <string name="Donate">寄付</string>
     <string name="Telegramchanel">公式チャンネル</string>
     <string name="web_site">ウェブサイト</string>
@@ -366,11 +366,11 @@
     <string name="help_title_whatsapp">WhatsApp</string>
     <string name="help_title_telegram">Telegram</string>
     <string name="help_text">開発者に連絡 ❯</string>
-    <string name="contribution">貢献しますか？</string>
+    <string name="contribution">貢献</string>
     <string name="contribution_text">貢献したい場合はこちらをタップ ❯</string>
     <string name="donate_help">Muzzaの開発を続けるため、寄付でご支援ください ❯</string>
     <string name="telegram_info">最新ニュースとMuzzaの開発状況をお届けする公式チャンネル ❯</string>
-    <string name="my_channel">私のTelegramチャンネル</string>
+    <string name="my_channel">開発者のTelegramチャンネル</string>
     <string name="my_channel_info">私の日常についてのチャンネル ❯</string>
     <string name="Developer">開発者 ❯</string>
     <string name="content">コンテンツ</string>
@@ -384,7 +384,7 @@
     <string name="title_discord">Discord</string>
     <string name="ytm_sync">YouTube Musicアカウントと自動で同期</string>
     <string name="not_logged_in">ログインしていません</string>
-    <string name="content_language">デフォルトのコンテンツ言語</string>
+    <string name="content_language">既定のコンテンツの言語</string>
     <string name="content_country">既定のコンテンツの国</string>
     <string name="system_default">システムに従う</string>
     <string name="enable_proxy">プロキシを有効化</string>
@@ -468,7 +468,7 @@
     <string name="ignore_battery_optimizations">電池の最適化を無視</string>
     <string name="ignore_battery_optimizations_description">システムによるバックグラウンド動作の制限を防ぐには、これを有効にしてください。使用していないときもアプリが正常に動作するようになります。</string>
     <string name="lyrics_providers">歌詞の取得元</string>
-    <string name="default_lyrics_provider">デフォルトの歌詞の取得元</string>
+    <string name="default_lyrics_provider">既定の歌詞の取得元</string>
     <string name="lyrics_multiline_title">複数行の歌詞を読み取る</string>
     <string name="lyrics_multiline_description">同期ポイント間のすべての行を1つの歌詞テキストとして扱います。</string>
     <string name="lyrics_trim_title">歌詞前後の空白を削除</string>
@@ -522,8 +522,8 @@
     <string name="select_all">すべて選択</string>
     <string name="fetching_all_playlists">すべてのプレイリストを取得中…</string>
     <string name="import_selected_items">選択した項目をインポート</string>
-    <string name="something_went_wrong">問題が発生しました。私たちも同じくらい困惑しています。</string>
-    <string name="well_thats_embarrassing">これは恥ずかしい限りです。何が起きたのか私たちにも分かりません。</string>
+    <string name="something_went_wrong">問題が発生しました。</string>
+    <string name="well_thats_embarrassing">問題が発生しました。原因は不明です。</string>
     <string name="instructions_to_get_required_credentials">必要な認証情報を取得する手順</string>
     <string name="make_sure_to_click">3. 上にローカルパスを入力したら、必ず「追加」をクリックしてください。</string>
     <string name="accept_the_terms_of_service">5. 利用規約に同意し、「保存」をクリックしてください。</string>
@@ -563,7 +563,7 @@
     <string name="listen_together_auto_approval_suggestions_desc">ゲストが提案した曲を自動的に承認してキューに追加します。</string>
     <string name="listen_together_sync_volume">ホストの音量に同期</string>
     <string name="listen_together_sync_volume_desc">ゲストの音量がホストの音量に合います。</string>
-    <string name="listen_together_not_configured">一緒に聴くが設定されていません。「一緒に聴く &gt; 設定 &gt; サーバーURL」でサーバーURLを設定してください。</string>
+    <string name="listen_together_not_configured">「一緒に聴く」が設定されていません。「一緒に聴く > 設定 > サーバーURL」でサーバーURLを設定してください。</string>
     <string name="listen_together_connected">接続済み</string>
     <string name="listen_together_connecting">接続中…</string>
     <string name="listen_together_reconnecting">再接続中…</string>
