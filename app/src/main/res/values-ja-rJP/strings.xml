@@ -17,7 +17,7 @@
     <string name="artists">アーティスト</string>
     <string name="albums">アルバム</string>
     <string name="playlists">プレイリスト</string>
-    <string name="liked">高く評価した音楽</string>
+    <string name="liked">高く評価した曲</string>
     <string name="offline">オフラインの音楽</string>
     <string name="my_top">よく聴く音楽</string>
     <string name="cached">キャッシュ済みの音楽</string>
@@ -56,12 +56,12 @@
     <string name="not_internet">インターネット接続がありません</string>
     <string name="internet_required">インターネットに接続されていないようです。ネットワークを確認してください。</string>
     <!-- Daily Discover -->
-    <string name="your_daily_discover">あなたへのデイリーディスカバー</string>
+    <string name="your_daily_discover">デイリーディスカバー</string>
     <string name="daily_discover_sounds_like">%1$sのようなサウンド</string>
     <string name="daily_discover_because_you_listen_to">%1$sを聴いているので</string>
     <string name="daily_discover_similar_to">%1$sに似ている</string>
     <string name="daily_discover_based_on">%1$sをもとに</string>
-    <string name="daily_discover_for_fans_of">%1$sのファンへ</string>
+    <string name="daily_discover_for_fans_of">%1$sのファン向け</string>
     <!-- History -->
     <string name="today">今日</string>
     <string name="yesterday">昨日</string>
@@ -79,7 +79,7 @@
     <string name="most_played_playlists">最も再生されたプレイリスト</string>
     <!-- Search -->
     <string name="search">検索</string>
-    <string name="search_yt_music">Muzzaを検索</string>
+    <string name="search_yt_music">曲、アルバム、アーティストを検索</string>
     <string name="search_library">ライブラリを検索…</string>
     <string name="SearchHistory">検索履歴</string>
     <string name="Sujestions">検索候補</string>
@@ -140,7 +140,7 @@
     <string name="playlist_author">自分のプレイリスト</string>
     <string name="unknow_playlist_author">作成者不明</string>
     <string name="similar_playlists">関連するプレイリスト</string>
-    <string name="off">無効にする</string>
+    <string name="off">無効</string>
     <!-- Button -->
     <string name="retry">再試行</string>
     <string name="radio">ラジオ</string>
@@ -152,12 +152,12 @@
     <string name="edit_playlist_thumbnail">プレイリストのサムネイルを編集</string>
     <string name="remove_custom_playlist_thumbnail">プレイリストのカスタムサムネイルを削除</string>
     <string name="remove_custom_playlist_thumbnail_confirm">プレイリスト\"%s\"のカスタムサムネイルを削除しますか？</string>
-    <string name="start_radio">ラジオを開始</string>
+    <string name="start_radio">ミックスリストを開始</string>
     <string name="radio_queue_title">\%sのラジオ</string>
     <string name="unknow_playlist_radio_error">プレイリストのラジオ取得に失敗しました</string>
     <string name="play">再生</string>
     <string name="pause">一時停止</string>
-    <string name="play_next">次の曲として再生</string>
+    <string name="play_next">次に再生</string>
     <string name="add_to_queue">キューに追加</string>
     <string name="add_to_library">ライブラリに追加</string>
     <string name="add_all_to_library">すべてライブラリに追加</string>
@@ -183,7 +183,7 @@
     <string name="playlist_m3u_export">M3Uファイルとしてエクスポート</string>
     <string name="search_online">オンラインで検索</string>
     <string name="sync">同期</string>
-    <string name="advanced">高度な設定</string>
+    <string name="advanced">詳細設定</string>
     <string name="tempo_and_pitch">テンポとピッチ</string>
     <!-- Sort menu -->
     <string name="sort_by_create_date">追加日時</string>
@@ -345,7 +345,7 @@
     <string name="show_content_filter">コンテンツフィルターを表示</string>
     <string name="misc">その他</string>
     <string name="main">メイン</string>
-    <string name="swipe_song_to_dismiss">曲を右にスワイプして次の曲として再生、左にスワイプしてキューに追加</string>
+    <string name="swipe_song_to_dismiss">曲を右にスワイプして次に再生、左にスワイプしてキューに追加</string>
     <string name="default_open_tab">起動時に開くタブ</string>
     <string name="default_lib_chips">既定のライブラリチップ</string>
     <string name="grid_cell_size">グリッドセルのサイズ</string>
