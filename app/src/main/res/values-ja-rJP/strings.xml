@@ -19,7 +19,7 @@
     <string name="playlists">プレイリスト</string>
     <string name="liked">高く評価した曲</string>
     <string name="offline">オフライン</string>
-    <string name="my_top">よく聴く音楽</string>
+    <string name="my_top">よく聴いた曲</string>
     <string name="cached">キャッシュ済み</string>
     <string name="local">ローカル</string>
     <string name="content_filter">コンテンツのフィルター</string>
