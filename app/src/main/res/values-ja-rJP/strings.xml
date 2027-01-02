@@ -22,7 +22,7 @@
     <string name="my_top">よく聴く音楽</string>
     <string name="cached">キャッシュ済み</string>
     <string name="local">ローカル</string>
-    <string name="content_filter">コンテンツフィルター</string>
+    <string name="content_filter">コンテンツのフィルター</string>
     <!-- My top -->
     <string name="all_time">全期間</string>
     <string name="past_24_hours">過去24時間</string>
@@ -56,7 +56,7 @@
     <string name="not_internet">インターネット接続がありません</string>
     <string name="internet_required">インターネットに接続されていないようです。ネットワークを確認してください。</string>
     <!-- Daily Discover -->
-    <string name="your_daily_discover">デイリーディスカバー</string>
+    <string name="your_daily_discover">毎日のおすすめ</string>
     <string name="daily_discover_sounds_like">%1$sのようなサウンド</string>
     <string name="daily_discover_because_you_listen_to">%1$sを聴いているので</string>
     <string name="daily_discover_similar_to">%1$sに似ている</string>
@@ -280,9 +280,9 @@
     <string name="action_like_all">すべてに高評価</string>
     <string name="action_remove_like">高評価を解除</string>
     <string name="action_remove_like_all">すべての高評価を解除</string>
-    <string name="action_shuffle_on">シャッフルオン</string>
-    <string name="action_shuffle_off">シャッフルオフ</string>
-    <string name="repeat_mode_off">リピートモードオフ</string>
+    <string name="action_shuffle_on">シャッフル: オン</string>
+    <string name="action_shuffle_off">シャッフル: オフ</string>
+    <string name="repeat_mode_off">リピート: オフ</string>
     <string name="repeat_mode_one">現在の曲をリピート</string>
     <string name="repeat_mode_all">キューをリピート</string>
     <!-- Queue Title -->
